@@ -1,0 +1,155 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./prisma/dev.db"
+}
+
+// User model with role-based access
+model User {
+  id              String        @id @default(uuid())
+  name            String
+  email           String        @unique
+  password        String
+  role            UserRole      @default(STAFF)
+  lastLogin       DateTime?
+  resetToken      String?       @unique
+  resetTokenExpires DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  institution     Institution   @relation(fields: [institutionId], references: [id])
+  institutionId   String
+  checkedInAttendances  Attendance[] @relation("CheckedInBy")
+  checkedOutAttendances Attendance[] @relation("CheckedOutBy")
+
+  @@index([institutionId])
+}
+
+// Guest information
+model Guest {
+  id             String      @id @default(uuid())
+  fullName       String
+  email          String?     @unique
+  phone          String?     @unique
+  digitalAddress String?
+  carNumber      String?
+  avatarUrl      String?
+  faceEmbedding  String?     // Vector embedding for facial recognition
+  qrCode         String      @unique
+  isBlacklisted  Boolean     @default(false)
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  institution    Institution @relation(fields: [institutionId], references: [id])
+  institutionId  String
+  attendances    Attendance[]
+  parkingLots    ParkingLot[]
+
+  @@index([institutionId])
+  @@index([qrCode])
+}
+
+// Institution model
+model Institution {
+  id             String       @id @default(uuid())
+  name           String       @unique
+  type           String       // e.g., 'school', 'corporate', 'venue'
+  address        String?
+  digitalAddress String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  users          User[]
+  guests         Guest[]
+  events         Event[]
+  parkingLots    ParkingLot[]
+}
+
+// Events/Sessions
+model Event {
+  id            String      @id @default(uuid())
+  title         String
+  description   String?
+  startTime     DateTime
+  endTime       DateTime
+  location      String?
+  isRecurring   Boolean     @default(false)
+  hostEmail     String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  institutionId String
+  attendances   Attendance[]
+
+  @@index([institutionId])
+  @@index([startTime, endTime])
+}
+
+// Attendance records
+model Attendance {
+  id            String      @id @default(uuid())
+  checkIn       DateTime
+  checkOut      DateTime?
+  method        CheckInMethod
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  guest         Guest       @relation(fields: [guestId], references: [id])
+  guestId       String
+  event         Event?      @relation(fields: [eventId], references: [id])
+  eventId       String?
+  checkedInBy   User?       @relation("CheckedInBy", fields: [checkedInById], references: [id])
+  checkedInById String?
+  checkedOutBy  User?       @relation("CheckedOutBy", fields: [checkedOutById], references: [id])
+  checkedOutById String?
+
+  @@index([guestId])
+  @@index([eventId])
+  @@index([checkIn, checkOut])
+}
+
+// Parking management
+model ParkingLot {
+  id            String    @id @default(uuid())
+  label         String
+  spotNumber    String    @unique
+  status        ParkingStatus @default(AVAILABLE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  institutionId String
+  currentGuest  Guest?    @relation(fields: [currentGuestId], references: [id])
+  currentGuestId String?
+
+  @@index([institutionId])
+  @@index([status])
+}
+
+// Enums
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+  SECURITY
+  AUDITOR
+  GUEST
+}
+
+enum CheckInMethod {
+  QR_CODE
+  FACE_RECOGNITION
+  MANUAL
+  INVITATION
+}
+
+enum ParkingStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  MAINTENANCE
+}

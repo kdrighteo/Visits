@@ -1,0 +1,20 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/kdbf/Desktop/ParkingLot/attendance-system/backend/logs/.3e9c6e5a036630301b9f407e214296d123abd1ae-audit.json",
+    "files": [
+        {
+            "date": 1756132034023,
+            "name": "/Users/kdbf/Desktop/ParkingLot/attendance-system/backend/logs/error-2025-08-25.log",
+            "hash": "16bf3e7d4750cd4546163d72f92bee80f5082e49cec20cfad2a180850466a4a9"
+        },
+        {
+            "date": 1756727146096,
+            "name": "/Users/kdbf/Desktop/ParkingLot/attendance-system/backend/logs/error-2025-09-01.log",
+            "hash": "66d5a96b6ae7fb968b0d2c1b110457a6b9ebab2648de9533d8a72bca5010f8b3"
+        }
+    ],
+    "hashType": "sha256"
+}
